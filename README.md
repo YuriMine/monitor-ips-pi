@@ -74,6 +74,11 @@ a janela de captura, o CSV gerado continha `8.8.8.8,20` e o arquivo chegou ao
 Telegram. O endereço `200.160.7.196` (`e.st1.ntp.br`) também apareceu por causa
 da sincronização de hora do sistema.
 
+**Mensagem recebida no Telegram**, com o CSV anexado e a legenda com a quantidade
+de IPs externos:
+
+![Mensagem no Telegram](docs/telegram.png)
+
 ## 6. Melhorias futuras (roadmap)
 
 1. Suporte a IPv6.
@@ -86,4 +91,4 @@ da sincronização de hora do sistema.
 |---|---|
 | Captura, filtro, CSV e Telegram | validados na Raspberry em 26/11/2026 |
 | Cron | ativo, de hora em hora, no crontab do root |
-| Print do Telegram | pendente |
+| Print do Telegram | incluído na seção 5 |
