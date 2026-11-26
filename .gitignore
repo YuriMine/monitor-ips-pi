@@ -1,0 +1,23 @@
+# Credenciais (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Ambiente virtual e cache
+.venv/
+__pycache__/
+*.pyc
+
+# Sistema e editores
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Saidas geradas localmente (os CSVs tem os IPs acessados)
+*.csv
+*.log
+
+# Backups e documentos internos
+*.bak-*
+AGENTS.md
