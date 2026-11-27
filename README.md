@@ -83,7 +83,6 @@ de IPs externos:
 
 1. Suporte a IPv6.
 2. Apagar CSVs antigos automaticamente.
-3. Capturar a rede toda usando espelhamento de porta no switch.
 
 ## Estado atual
 
