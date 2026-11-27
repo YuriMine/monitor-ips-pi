@@ -64,4 +64,14 @@ try:                                            # tenta enviar
 except requests.RequestException as erro:       # se o envio falhar
     # mostra so o tipo do erro: a URL tem o token e nao pode ir para o log
     sys.exit(f"falha no Telegram: {type(erro).__name__}")
+
+try:                                            # a API responde em JSON
+    resultado = resposta.json()                 # converte o corpo em dicionario
+except ValueError:                              # corpo vazio ou fora do padrao
+    sys.exit("falha no Telegram: resposta invalida")
+
+if not resultado.get("ok"):                     # 200 tambem pode trazer falha
+    # so a descricao: a URL completa leva o token e nao pode ir para o log
+    sys.exit(f"falha no Telegram: {resultado.get('description', 'erro desconhecido')}")
+
 print("enviado:", arquivo)                      # confirma no log
