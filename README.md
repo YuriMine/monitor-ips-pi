@@ -3,7 +3,7 @@
 Captura o tráfego de uma Raspberry Pi, separa os IPs de fora da rede local,
 salva em **CSV** e envia o arquivo no **Telegram**, de hora em hora.
 
-> Projeto Final - Automação e Programabilidade em Redes (Prof. [Me. Wagner Loch](https://github.com/wagnerloch))
+> Projeto Final 1 - Automação e Programabilidade em Redes (Prof. [Me. Wagner Loch](https://github.com/wagnerloch))
 > Autor: **Yuri G.M** (Turma Noite)
 > Apresentação: **27/11/2026**. Entrega: **04/12/2026 às 23:59**
 
