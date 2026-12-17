@@ -11,20 +11,23 @@ salva em **CSV** e envia o arquivo no **Telegram**, de hora em hora.
 
 É difícil saber com quais endereços da internet um equipamento está falando.
 O script tira uma amostra de 60 segundos do tráfego a cada hora e lista os IPs
-públicos encontrados, com a quantidade de pacotes de cada um.
+públicos encontrados (IPv4 e IPv6), com a quantidade de pacotes de cada um,
+separando entrada e saída.
 
-Limites: vê somente o tráfego da própria Raspberry (não o da rede toda),
-considera somente IPv4 e não registra o que passa fora da amostra. Os IPs do
-próprio Telegram podem aparecer na lista.
+Limites: vê somente o tráfego da própria Raspberry (não o da rede toda) e
+não registra o que passa fora da amostra. Os IPs do próprio Telegram podem
+aparecer na lista.
 
 ## 2. Arquitetura e fluxo de funcionamento
 
 ```
 cron (de hora em hora)
-  -> tcpdump          captura os pacotes por 60 s
+  -> tcpdump          captura os pacotes por 60 s (IPv4 e IPv6)
   -> filtro           mantém IPs públicos (descarta privados e multicast)
-  -> CSV              grava ips_AAAA-MM-DD_HHhMM.csv (ip, pacotes)
-  -> Telegram         envia o arquivo
+  -> CSV              grava ips_AAAA-MM-DD_HHhMMmSSs.csv
+                      (ip, pacotes, entrada, saida)
+  -> Telegram         envia o arquivo com resumo e top 3 IPs
+  -> limpeza          apaga CSVs mais velhos que RETENCAO_DIAS
 ```
 
 ## 3. Tecnologias e APIs utilizadas
@@ -55,8 +58,17 @@ nano .env                          # preencha as 2 variáveis
 sudo .venv/bin/python rede.py 30   # teste de 30 segundos
 ```
 
-A interface padrão é `eth0`. No Wi-Fi, troque `INTERFACE` para `wlan0` no
-`rede.py` (confira o nome com `ip -br a`).
+A interface padrão é `eth0`. No Wi-Fi, defina `INTERFACE=wlan0` no `.env`
+(confira o nome com `ip -br a`) ou passe `--interface wlan0` no comando.
+Outras opções no `.env`: `DURACAO_SEGUNDOS` (janela de captura, padrão 60)
+e `RETENCAO_DIAS` (apaga CSVs antigos, padrão 30; `0` desliga a limpeza).
+Para testar sem enviar ao Telegram: `sudo .venv/bin/python rede.py 30 --sem-telegram`.
+
+Testes (sem sudo, sem tcpdump e sem rede):
+
+```bash
+.venv/bin/python -m unittest test_rede -v
+```
 
 Agendamento (`sudo crontab -e`):
 
@@ -65,7 +77,8 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 0 * * * * /caminho/monitor-ips-pi/.venv/bin/python /caminho/monitor-ips-pi/rede.py >> /caminho/monitor-ips-pi/rede.log 2>&1
 ```
 
-Os CSVs se acumulam na pasta do projeto (até 24 por dia).
+Os CSVs ficam na pasta do projeto e os mais velhos que `RETENCAO_DIAS`
+(padrão: 30 dias) são apagados automaticamente a cada execução.
 
 ## 5. Demonstração (resultados)
 
@@ -81,9 +94,8 @@ de IPs externos:
 
 ## 6. Melhorias futuras (roadmap)
 
-1. Suporte a IPv6.
-2. Apagar CSVs antigos automaticamente.
-3. Integrar ao secretaria-academica para validar a comunicação e devolver o IP de origem e o IP de destino.
+1. Integrar ao secretaria-academica para validar a comunicação e devolver o IP de origem e o IP de destino.
+2. Rodar sem root (capacidade `CAP_NET_RAW` + timer do systemd) em vez de cron do root.
 
 ## Estado atual
 
@@ -92,3 +104,4 @@ de IPs externos:
 | Captura, filtro, CSV e Telegram | validados na Raspberry em 26/11/2026 |
 | Cron | ativo, de hora em hora, no crontab do root |
 | Print do Telegram | incluído na seção 5 |
+| IPv6, direção no CSV, limpeza de CSVs e testes | implementados; aguardando validação na Raspberry |
