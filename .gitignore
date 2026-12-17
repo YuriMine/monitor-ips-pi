@@ -17,6 +17,7 @@ __pycache__/
 # Saidas geradas localmente (os CSVs tem os IPs acessados)
 *.csv
 *.log
+.rede.lock
 
 # Backups e documentos internos
 *.bak-*
